@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>AYA EL ASALEYA❤️</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: black;
+    height: 100vh;
+  }
+
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .name {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(40px, 8vw, 120px);
+    font-weight: bold;
+    text-align: center;
+    color: #fff;
+    text-shadow: 0 0 20px #ff2d95, 0 0 40px #ff2d95, 0 0 60px #ff2d95;
+    animation: glow 2s infinite alternate;
+    user-select: none;
+    z-index: 2;
+  }
+
+  @keyframes glow {
+    from { text-shadow: 0 0 15px #ff2d95, 0 0 25px #ff2d95; }
+    to   { text-shadow: 0 0 35px #ff5fb3, 0 0 60px #ff5fb3; }
+  }
+
+  .btn {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 24px;
+    font-size: 18px;
+    font-weight: bold;
+    color: white;
+    background: #ff2d95;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 0 15px #ff2d95, 0 0 30px #ff5fb3;
+    z-index: 3;
+    transition: 0.3s;
+  }
+  .btn:hover {
+    background: #ff5fb3;
+    box-shadow: 0 0 25px #ff5fb3, 0 0 45px #ff2d95;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="fireworks"></canvas>
+<div class="name">AYA EL ASALEYA❤️</div>
+<button class="btn" onclick="playVoice()">🔊 إعادة الصوت</button>
+
+<script>
+/* ------------------- الألعاب النارية ------------------- */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+function random(min, max) {
+  return Math.random() * (max - min) + min;
+}
+
+class Particle {
+  constructor(x, y, color, speed, angle) {
+    this.x = x;
+    this.y = y;
+    this.color = color;
+    this.speed = speed;
+    this.angle = angle;
+    this.alpha = 1;
+    this.radius = 2;
+  }
+  update() {
+    this.x += Math.cos(this.angle) * this.speed;
+    this.y += Math.sin(this.angle) * this.speed;
+    this.alpha -= 0.01;
+  }
+  draw() {
+    ctx.globalAlpha = this.alpha;
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
+
+function createFirework(x, y) {
+  const colors = ["#ff2d95", "#ffdd00", "#00ffea", "#ffffff", "#ff5fb3"];
+  for (let i = 0; i < 80; i++) {
+    let angle = random(0, Math.PI * 2);
+    let speed = random(1, 6);
+    let color = colors[Math.floor(Math.random() * colors.length)];
+    particles.push(new Particle(x, y, color, speed, angle));
+  }
+}
+
+function animate() {
+  ctx.fillStyle = "rgba(0,0,0,0.2)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  particles.forEach((p, i) => {
+    p.update();
+    p.draw();
+    if (p.alpha <= 0) particles.splice(i, 1);
+  });
+
+  requestAnimationFrame(animate);
+}
+animate();
+
+setInterval(() => {
+  let x = random(100, canvas.width - 100);
+  let y = random(100, canvas.height / 2);
+  createFirework(x, y);
+}, 1200);
+
+window.addEventListener("resize", () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+/* ------------------- الصوت الناطق ------------------- */
+function playVoice() {
+  const msg = new SpeechSynthesisUtterance("يا عسليه");
+  msg.lang = "ar-EG";
+  msg.rate = 0.9;
+  msg.pitch = 0.8; // صوت أعمق
+  const voices = speechSynthesis.getVoices();
+  const maleArabic = voices.find(v =>
+    v.lang.startsWith("ar") && /male|hamed|ahmed|mo|tarik/i.test(v.name)
+  );
+  if (maleArabic) msg.voice = maleArabic;
+  speechSynthesis.speak(msg);
+}
+
+// تشغيل الصوت أول ما الصفحة تفتح
+window.onload = () => {
+  // أحياناً الأصوات بتتأخر في التحميل
+  if (speechSynthesis.getVoices().length === 0) {
+    speechSynthesis.onvoiceschanged = playVoice;
+  } else {
+    playVoice();
+  }
+};
+</script>
+</body>
+</html>
